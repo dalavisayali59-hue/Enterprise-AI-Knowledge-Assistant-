@@ -1,0 +1,230 @@
+{% extends "layout.html" %}
+
+{% block title %}ML & ANN Predictions - Enterprise AI Knowledge Assistant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-robot text-danger me-2"></i> Predictive AI Portal</h2>
+        <p class="text-muted small mb-0">Run Scikit-learn Customer Churn models and Keras ANN Deep Learning Fraud detection</p>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-pills nav-fill bg-dark p-2 rounded-4 mb-4 shadow-sm" id="predTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-item-btn nav-link active fw-bold py-3 rounded-3" id="churn-tab" data-bs-toggle="tab" data-bs-target="#churn-panel" type="button" role="tab">
+            <i class="fa-solid fa-users-slash me-2"></i> Customer Churn (Machine Learning)
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-item-btn nav-link fw-bold py-3 rounded-3" id="fraud-tab" data-bs-toggle="tab" data-bs-target="#fraud-panel" type="button" role="tab">
+            <i class="fa-solid fa-shield-cat me-2"></i> Fraud Detection (ANN Deep Learning)
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="predTabContent">
+    <!-- Tab 1: Customer Churn Prediction -->
+    <div class="tab-pane fade show active" id="churn-panel" role="tabpanel">
+        <div class="row g-4">
+            <!-- Form Column -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i> Customer Profile Parameters</h5>
+                    
+                    <form id="churnForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Credit Score (300-850)</label>
+                                <input type="number" name="credit_score" class="form-control" value="650" min="300" max="850" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Geography</label>
+                                <select name="geography" class="form-select" required>
+                                    <option value="France">France</option>
+                                    <option value="Germany">Germany</option>
+                                    <option value="Spain">Spain</option>
+                                    <option value="Seattle">Seattle</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Gender</label>
+                                <select name="gender" class="form-select" required>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Age (Years)</label>
+                                <input type="number" name="age" class="form-control" value="42" min="18" max="100" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Tenure (Years)</label>
+                                <input type="number" name="tenure" class="form-control" value="5" min="0" max="10" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Account Balance ($)</label>
+                                <input type="number" step="0.01" name="balance" class="form-control" value="125000.00" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Number of Products</label>
+                                <input type="number" name="num_of_products" class="form-control" value="1" min="1" max="4" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Estimated Salary ($)</label>
+                                <input type="number" step="0.01" name="estimated_salary" class="form-control" value="85000.00" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Has Credit Card?</label>
+                                <select name="has_cr_card" class="form-select" required>
+                                    <option value="1">Yes (1)</option>
+                                    <option value="0">No (0)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Is Active Member?</label>
+                                <select name="is_active_member" class="form-select" required>
+                                    <option value="1">Yes (Active)</option>
+                                    <option value="0">No (Inactive)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 fw-bold shadow-sm" id="churnSubmitBtn">
+                            <i class="fa-solid fa-chart-line me-2"></i> Predict Churn Probability
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Churn Result Column -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 d-flex flex-column justify-content-center" id="churnResultCard">
+                    <div id="churnPlaceholder">
+                        <i class="fa-solid fa-chart-pie display-1 text-muted mb-3 opacity-50"></i>
+                        <h4 class="fw-bold">Ready for Prediction</h4>
+                        <p class="text-muted small">Fill in the customer parameters on the left and click predict to evaluate churn risk.</p>
+                    </div>
+
+                    <div class="d-none" id="churnOutputContainer">
+                        <div class="mb-3">
+                            <span class="badge bg-secondary text-uppercase px-3 py-2" id="churnRiskBadge">LOW RISK</span>
+                        </div>
+                        <h1 class="display-3 fw-bold my-2" id="churnProbText">0%</h1>
+                        <p class="text-muted fw-bold mb-4" id="churnStatusText">Customer Retained</p>
+
+                        <div class="progress mb-3" style="height: 16px;">
+                            <div class="progress-bar bg-success" id="churnProgressBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        
+                        <div class="p-3 bg-body-secondary rounded-3 text-start small mt-3">
+                            <div><strong>Algorithm:</strong> Random Forest Classifier</div>
+                            <div><strong>Target Constraint:</strong> Retention vs Attrition Threshold (0.50)</div>
+                            <div><strong>Database Saved:</strong> Record logged to <code>customer_predictions</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 2: ANN Fraud Detection -->
+    <div class="tab-pane fade" id="fraud-panel" role="tabpanel">
+        <div class="row g-4">
+            <!-- Form Column -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-credit-card text-danger me-2"></i> Transaction Details</h5>
+                    
+                    <form id="fraudForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Transaction Amount ($)</label>
+                                <input type="number" step="0.01" name="amount" class="form-control" value="850.00" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Transaction Hour (0-23)</label>
+                                <input type="number" name="transaction_hour" class="form-control" value="3" min="0" max="23" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Distance From Home (Miles)</label>
+                                <input type="number" step="0.1" name="distance_from_home" class="form-control" value="120.5" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Distance From Last Txn (Miles)</label>
+                                <input type="number" step="0.1" name="distance_from_last_transaction" class="form-control" value="35.2" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Ratio to Median Price</label>
+                                <input type="number" step="0.1" name="ratio_to_median_purchase_price" class="form-control" value="14.5" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Repeat Retailer?</label>
+                                <select name="repeat_retailer" class="form-select" required>
+                                    <option value="1">Yes (1)</option>
+                                    <option value="0">No (0)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Used Chip?</label>
+                                <select name="used_chip" class="form-select" required>
+                                    <option value="0">No (0)</option>
+                                    <option value="1">Yes (1)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Used PIN Number?</label>
+                                <select name="used_pin_number" class="form-select" required>
+                                    <option value="0">No (0)</option>
+                                    <option value="1">Yes (1)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Online Order?</label>
+                                <select name="online_order" class="form-select" required>
+                                    <option value="1">Yes (1)</option>
+                                    <option value="0">No (0)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger btn-lg w-100 mt-4 fw-bold shadow-sm" id="fraudSubmitBtn">
+                            <i class="fa-solid fa-shield-halved me-2"></i> Run ANN Fraud Evaluation
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Fraud Result Column -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center h-100 d-flex flex-column justify-content-center" id="fraudResultCard">
+                    <div id="fraudPlaceholder">
+                        <i class="fa-solid fa-shield-virus display-1 text-muted mb-3 opacity-50"></i>
+                        <h4 class="fw-bold">ANN Evaluation Ready</h4>
+                        <p class="text-muted small">Enter transaction details and click evaluate to process through the Keras Artificial Neural Network.</p>
+                    </div>
+
+                    <div class="d-none" id="fraudOutputContainer">
+                        <div class="mb-3">
+                            <span class="badge bg-secondary text-uppercase px-3 py-2" id="fraudRiskBadge">LOW RISK</span>
+                        </div>
+                        <h1 class="display-3 fw-bold my-2" id="fraudProbText">0%</h1>
+                        <p class="text-muted fw-bold mb-4" id="fraudStatusText">LEGITIMATE TRANSACTION</p>
+
+                        <div class="progress mb-3" style="height: 16px;">
+                            <div class="progress-bar bg-success" id="fraudProgressBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+
+                        <div class="p-3 bg-body-secondary rounded-3 text-start small mt-3">
+                            <div><strong>Architecture:</strong> Keras ANN (128 -> 64 -> Dropout 0.3 -> 32 -> Sigmoid)</div>
+                            <div><strong>Model File:</strong> <code>ann/fraud_model.h5</code></div>
+                            <div><strong>Database Saved:</strong> Record logged to <code>fraud_predictions</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

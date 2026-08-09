@@ -1,0 +1,9 @@
+EmployeeID,Name,Department,Role,Salary,JoiningDate,PerformanceScore,Status
+EMP001,John Smith,Engineering,Senior Software Engineer,125000,2021-03-15,4.8,Active
+EMP002,Alice Johnson,Human Resources,HR Manager,95000,2019-06-01,4.6,Active
+EMP003,Bob Williams,Finance,Financial Analyst,88000,2022-01-10,4.2,Active
+EMP004,Carol Davis,Marketing,Marketing Lead,102000,2020-09-20,4.5,Active
+EMP005,David Miller,Operations,Operations Manager,110000,2018-11-05,4.7,Active
+EMP006,Eva Wilson,Engineering,DevOps Specialist,118000,2022-07-18,4.9,Active
+EMP007,Frank Thomas,Sales,Account Executive,92000,2023-02-01,4.1,Active
+EMP008,Grace Taylor,Legal,Corporate Counsel,140000,2017-04-12,4.8,Active

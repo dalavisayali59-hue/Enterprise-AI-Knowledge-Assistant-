@@ -1,0 +1,181 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - Enterprise AI Knowledge Assistant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-gauge text-primary me-2"></i> Executive Dashboard</h2>
+        <p class="text-muted small mb-0">Overview of enterprise knowledge RAG indexing, ML churn models, and ANN fraud detection</p>
+    </div>
+    <div>
+        <a href="{{ url_for('upload.upload') }}" class="btn btn-primary btn-sm me-2"><i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload PDF</a>
+        <a href="{{ url_for('chat.chat') }}" class="btn btn-success btn-sm"><i class="fa-solid fa-comments me-1"></i> Launch RAG Chat</a>
+    </div>
+</div>
+
+<!-- Metrics Cards Row -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-3 p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-bold">TOTAL USERS</div>
+                    <div class="fs-3 fw-bold mt-1">{{ counts.total_users }}</div>
+                </div>
+                <div class="badge-icon bg-primary-subtle text-primary rounded-circle p-3">
+                    <i class="fa-solid fa-users fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-3 p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-bold">UPLOADED DOCUMENTS</div>
+                    <div class="fs-3 fw-bold mt-1">{{ counts.total_documents }}</div>
+                </div>
+                <div class="badge-icon bg-warning-subtle text-warning rounded-circle p-3">
+                    <i class="fa-solid fa-file-pdf fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-3 p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-bold">QUESTIONS ASKED</div>
+                    <div class="fs-3 fw-bold mt-1">{{ counts.total_questions }}</div>
+                </div>
+                <div class="badge-icon bg-success-subtle text-success rounded-circle p-3">
+                    <i class="fa-solid fa-comments fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-3 p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-bold">TOTAL PREDICTIONS</div>
+                    <div class="fs-3 fw-bold mt-1">{{ counts.total_predictions }}</div>
+                </div>
+                <div class="badge-icon bg-danger-subtle text-danger rounded-circle p-3">
+                    <i class="fa-solid fa-robot fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Section: Recent Uploads & Model Results -->
+<div class="row g-4 mb-4">
+    <!-- Recent Uploaded Documents -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-transparent border-0 d-flex align-items-center justify-content-between p-3">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-folder-open text-warning me-2"></i> Recent Indexed Documents</h5>
+                <a href="{{ url_for('upload.upload') }}" class="btn btn-link btn-sm p-0">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Filename</th>
+                                <th>Type</th>
+                                <th>Chunks</th>
+                                <th>Uploaded</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_docs %}
+                                {% for doc in recent_docs %}
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <i class="fa-solid fa-file-pdf text-danger me-2"></i> {{ doc.filename }}
+                                    </td>
+                                    <td><span class="badge bg-secondary-subtle text-uppercase">{{ doc.file_type }}</span></td>
+                                    <td><span class="badge bg-info-subtle text-info">{{ doc.chunk_count }} chunks</span></td>
+                                    <td class="small text-muted">{{ doc.uploaded_at.strftime('%Y-%m-%d') if doc.uploaded_at else '' }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No documents uploaded yet. <a href="{{ url_for('upload.upload') }}">Upload one now</a></td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions Summary -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-transparent border-0 d-flex align-items-center justify-content-between p-3">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-brain text-primary me-2"></i> Recent Model Predictions</h5>
+                <a href="{{ url_for('prediction.prediction_page') }}" class="btn btn-link btn-sm p-0">Predict More</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Model Task</th>
+                                <th>Probability</th>
+                                <th>Outcome</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in churn_preds[:3] %}
+                            <tr>
+                                <td><span class="badge bg-primary-subtle text-primary">ML Churn</span></td>
+                                <td class="fw-bold">{{ (pred.churn_probability * 100)|round(1) }}%</td>
+                                <td>
+                                    {% if pred.churn_prediction == 1 %}
+                                    <span class="badge bg-danger">Churn Risk</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Retained</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ pred.predicted_at.strftime('%H:%M:%S') if pred.predicted_at else '' }}</td>
+                            </tr>
+                            {% endfor %}
+
+                            {% for pred in fraud_preds[:3] %}
+                            <tr>
+                                <td><span class="badge bg-danger-subtle text-danger">ANN Fraud</span></td>
+                                <td class="fw-bold">{{ (pred.fraud_probability * 100)|round(1) }}%</td>
+                                <td>
+                                    {% if pred.fraud_prediction == 1 %}
+                                    <span class="badge bg-danger">Fraud Alert</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Legitimate</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ pred.predicted_at.strftime('%H:%M:%S') if pred.predicted_at else '' }}</td>
+                            </tr>
+                            {% endfor %}
+
+                            {% if not churn_preds and not fraud_preds %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No predictions performed yet. <a href="{{ url_for('prediction.prediction_page') }}">Try predicting now</a></td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

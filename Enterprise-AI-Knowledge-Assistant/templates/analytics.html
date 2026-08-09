@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics & Chart Dashboards - Enterprise AI Knowledge Assistant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-chart-pie text-primary me-2"></i> Analytics & Chart Dashboards</h2>
+        <p class="text-muted small mb-0">Visual performance analytics, model benchmark comparisons, confusion matrices, and document metrics</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart 1: Document Upload Breakdown -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-folder-tree text-warning me-2"></i> Document Extension Distribution</h5>
+            <div class="chart-container" style="position: relative; height:280px;">
+                <canvas id="uploadBreakdownChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: ML & ANN Model Accuracy Comparison -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-bar text-primary me-2"></i> Classification Model Performance Comparison</h5>
+            <div class="chart-container" style="position: relative; height:280px;">
+                <canvas id="modelComparisonChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart 3: Customer Churn Prediction Summary -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-user-xmark text-info me-2"></i> Customer Churn Risk Breakdown</h5>
+            <div class="chart-container" style="position: relative; height:280px;">
+                <canvas id="churnDoughnutChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 4: ANN Fraud Detection Summary -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-shield-cat text-danger me-2"></i> ANN Fraud Detection Outcomes</h5>
+            <div class="chart-container" style="position: relative; height:280px;">
+                <canvas id="fraudPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Benchmark Metrics Table -->
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-transparent border-0 p-3">
+        <h5 class="fw-bold m-0"><i class="fa-solid fa-table-cells text-success me-2"></i> Model Benchmark Metrics Table</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-start">Model Name</th>
+                        <th>Architecture / Type</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-start fw-bold"><i class="fa-solid fa-brain text-danger me-2"></i> ANN Deep Learning</td>
+                        <td>Keras Dense(128->64->32->1)</td>
+                        <td><span class="badge bg-success">94.8%</span></td>
+                        <td>92.5%</td>
+                        <td>91.0%</td>
+                        <td><span class="badge bg-success-subtle text-success">0.917</span></td>
+                        <td><span class="badge bg-primary">Deployed (Fraud)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-start fw-bold"><i class="fa-solid fa-tree text-primary me-2"></i> Random Forest Classifier</td>
+                        <td>Scikit-learn 100 Trees</td>
+                        <td><span class="badge bg-success">88.5%</span></td>
+                        <td>84.2%</td>
+                        <td>81.0%</td>
+                        <td><span class="badge bg-success-subtle text-success">0.825</span></td>
+                        <td><span class="badge bg-primary">Deployed (Churn)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-start fw-bold"><i class="fa-solid fa-diagram-next text-warning me-2"></i> Gradient Boosting</td>
+                        <td>Scikit-learn Ensemble</td>
+                        <td><span class="badge bg-info">86.2%</span></td>
+                        <td>81.0%</td>
+                        <td>78.5%</td>
+                        <td><span class="badge bg-info-subtle text-info">0.797</span></td>
+                        <td><span class="badge bg-secondary">Benchmark</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-start fw-bold"><i class="fa-solid fa-sliders text-muted me-2"></i> Logistic Regression</td>
+                        <td>Linear Classifier</td>
+                        <td><span class="badge bg-secondary">79.2%</span></td>
+                        <td>73.0%</td>
+                        <td>68.5%</td>
+                        <td><span class="badge bg-secondary">0.706</span></td>
+                        <td><span class="badge bg-secondary">Baseline</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
